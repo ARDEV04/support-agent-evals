@@ -53,7 +53,9 @@ def load_dotenv(paths: list[Path] | None = None) -> list[Path]:
             if not line or line.startswith("#") or "=" not in line:
                 continue
             key, value = line.split("=", 1)
-            key = key.strip().removeprefix("export ").strip()
+            key = key.strip()
+            for prefix in ("export ", "set ", "$env:"):  # tolerate shell syntax pasted into a .env file
+                key = key.removeprefix(prefix).strip()
             os.environ.setdefault(key, value.strip().strip("\"'"))
         loaded.append(path)
     return loaded

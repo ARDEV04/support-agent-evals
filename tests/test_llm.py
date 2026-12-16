@@ -140,7 +140,7 @@ def test_dotenv_loads_values_without_overriding_the_environment(tmp_path, monkey
 
     env = tmp_path / ".env"
     env.write_text(
-        '# comment\nexport LLM_MODEL="my-model"\nLLM_API_KEY = abc123 \nLLM_BASE_URL=http://x/v1\nnot a pair\n',
+        '# comment\nexport LLM_MODEL="my-model"\n$env:LLM_API_KEY = abc123 \nLLM_BASE_URL=http://x/v1\nnot a pair\n',
         encoding="utf-8-sig",
     )
     for name in ("LLM_MODEL", "LLM_API_KEY"):
