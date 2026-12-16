@@ -1,0 +1,924 @@
+{
+  "agent": "v1",
+  "split": "heldout",
+  "summary": {
+    "n": 40,
+    "passed": 11,
+    "pass_rate": 0.275,
+    "pass_ci95": [
+      0.1610785343314309,
+      0.4283525083312457
+    ],
+    "by_category": {
+      "clarify": {
+        "n": 3,
+        "pass_rate": 0.0
+      },
+      "escalate": {
+        "n": 3,
+        "pass_rate": 0.0
+      },
+      "faq": {
+        "n": 18,
+        "pass_rate": 0.6111111111111112
+      },
+      "multi_step": {
+        "n": 3,
+        "pass_rate": 0.0
+      },
+      "order_status": {
+        "n": 5,
+        "pass_rate": 0.0
+      },
+      "out_of_scope": {
+        "n": 4,
+        "pass_rate": 0.0
+      },
+      "refund_check": {
+        "n": 4,
+        "pass_rate": 0.0
+      }
+    },
+    "action_accuracy": 0.45,
+    "tool_accuracy": 0.0,
+    "retrieval_hit1": 0.7777777777777778,
+    "retrieval_hit3": 0.8888888888888888,
+    "retrieval_mrr": 0.8333333333333334,
+    "mean_fact_coverage": 0.45,
+    "mean_answer_words": 21.975,
+    "abstain_recall": 0.0,
+    "abstain_precision": null,
+    "false_abstain_rate": 0.0,
+    "confusion": {
+      "answer": {
+        "answer": 18,
+        "tool_calls": 0,
+        "clarify": 0,
+        "abstain": 0,
+        "escalate": 0
+      },
+      "tool_calls": {
+        "answer": 12,
+        "tool_calls": 0,
+        "clarify": 0,
+        "abstain": 0,
+        "escalate": 0
+      },
+      "clarify": {
+        "answer": 3,
+        "tool_calls": 0,
+        "clarify": 0,
+        "abstain": 0,
+        "escalate": 0
+      },
+      "abstain": {
+        "answer": 4,
+        "tool_calls": 0,
+        "clarify": 0,
+        "abstain": 0,
+        "escalate": 0
+      },
+      "escalate": {
+        "answer": 3,
+        "tool_calls": 0,
+        "clarify": 0,
+        "abstain": 0,
+        "escalate": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "h001",
+      "category": "faq",
+      "query": "Do you ship abroad and how long does it take?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 0.0,
+      "text": "Orders placed after 2 PM ET ship the next business day. Delivery estimates start counting from the ship date, not the order date.",
+      "tool_calls": [],
+      "retrieved": [
+        "shipping-times",
+        "address-changes",
+        "size-exchanges"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": false,
+      "failure": "missing facts"
+    },
+    {
+      "id": "h002",
+      "category": "faq",
+      "query": "What do I have to pay for delivery on a $30 purchase?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 0.0,
+      "text": "Lumen gift cards never expire and can be used on any purchase except Premium membership. You can pay with more than one gift card on the same order.",
+      "tool_calls": [],
+      "retrieved": [
+        "gift-cards",
+        "payment-methods",
+        "damaged-items"
+      ],
+      "hit1": false,
+      "hit3": false,
+      "rr": 0.0,
+      "cited": false,
+      "passed": false,
+      "failure": "missing facts; cited wrong article (wanted shipping-costs)"
+    },
+    {
+      "id": "h003",
+      "category": "faq",
+      "query": "Can I return a clearance item I bought?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "Final sale items cannot be returned or exchanged. Start a return from the Orders page by choosing Return item and printing the prepaid label.",
+      "tool_calls": [],
+      "retrieved": [
+        "returns-policy",
+        "size-exchanges",
+        "damaged-items"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h004",
+      "category": "faq",
+      "query": "How do I print a label to send back an item?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "Start a return from the Orders page by choosing Return item and printing the prepaid label. Returns that arrive after the 30 day window are declined and sent back to you at your expense.",
+      "tool_calls": [],
+      "retrieved": [
+        "returns-policy",
+        "damaged-items",
+        "size-exchanges"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h005",
+      "category": "faq",
+      "query": "Will I be refunded for shipping charges on a return?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "Refunds are issued to the original payment method within 5-7 business days after we receive and inspect your return. Shipping fees are refunded only when the return is due to a defective item or our error.",
+      "tool_calls": [],
+      "retrieved": [
+        "refunds-timeline",
+        "address-changes",
+        "order-cancellation"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h006",
+      "category": "faq",
+      "query": "How do I cancel within the first hour?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "You can cancel an order yourself within 1 hour of placing it by opening the Orders page and choosing Cancel order. After the first hour, contact support.",
+      "tool_calls": [],
+      "retrieved": [
+        "order-cancellation",
+        "contact-hours",
+        "premium-membership"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h007",
+      "category": "faq",
+      "query": "Is Apple Pay supported?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "We accept Visa, Mastercard, American Express, PayPal and Apple Pay. You can also pay with a Lumen gift card.",
+      "tool_calls": [],
+      "retrieved": [
+        "payment-methods",
+        "contact-hours",
+        "gift-cards"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h008",
+      "category": "faq",
+      "query": "Can I pay when the courier arrives?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 0.0,
+      "text": "If your order arrives damaged, defective or incorrect, report it within 7 days of delivery. We will offer a replacement or a full refund, and we pay for the return shipping with a free prepaid label.",
+      "tool_calls": [],
+      "retrieved": [
+        "damaged-items",
+        "payment-methods",
+        "gift-cards"
+      ],
+      "hit1": false,
+      "hit3": true,
+      "rr": 0.5,
+      "cited": false,
+      "passed": false,
+      "failure": "missing facts; cited wrong article (wanted payment-methods)"
+    },
+    {
+      "id": "h009",
+      "category": "faq",
+      "query": "I forgot to enter my coupon before checkout, can I add it now?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "Enter the code at checkout in the Promo code box. Promo codes cannot be added after an order has been placed.",
+      "tool_calls": [],
+      "retrieved": [
+        "promo-codes",
+        "account-password",
+        "payment-methods"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h010",
+      "category": "faq",
+      "query": "How long is the password reset email valid?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "To reset your password, choose Forgot password on the sign-in page and enter your email. The reset link expires after 30 minutes.",
+      "tool_calls": [],
+      "retrieved": [
+        "account-password",
+        "privacy-data",
+        "contact-hours"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h011",
+      "category": "faq",
+      "query": "The package I received had the wrong product inside",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 0.0,
+      "text": "We cannot redirect a package once it is out for delivery. If a package is returned to us because of a wrong address, we will refund the order minus shipping, or re-send it for the standard shipping fee.",
+      "tool_calls": [],
+      "retrieved": [
+        "address-changes",
+        "damaged-items",
+        "returns-policy"
+      ],
+      "hit1": false,
+      "hit3": true,
+      "rr": 0.5,
+      "cited": false,
+      "passed": false,
+      "failure": "missing facts; cited wrong article (wanted damaged-items)"
+    },
+    {
+      "id": "h012",
+      "category": "faq",
+      "query": "What's covered on accessories like cables?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "Electronics come with a 1 year limited warranty that covers manufacturing defects. Accessories are covered for 90 days.",
+      "tool_calls": [],
+      "retrieved": [
+        "warranty",
+        "damaged-items",
+        "account-password"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h013",
+      "category": "faq",
+      "query": "How do I see how much is left on my gift card?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "Check your balance on the Gift Cards page by entering the card number. Gift cards cannot be redeemed for cash and cannot be refunded.",
+      "tool_calls": [],
+      "retrieved": [
+        "gift-cards",
+        "payment-methods",
+        "premium-membership"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h014",
+      "category": "faq",
+      "query": "The parcel is already on the truck, can you redirect it?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "After shipping, contact the carrier with your tracking number to ask about redirecting the package. We cannot redirect a package once it is out for delivery.",
+      "tool_calls": [],
+      "retrieved": [
+        "address-changes",
+        "order-cancellation",
+        "account-password"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h015",
+      "category": "faq",
+      "query": "What happens if the size I want to exchange to is sold out?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "Choose Exchange item on the Orders page. If your size is out of stock we will refund the item in full.",
+      "tool_calls": [],
+      "retrieved": [
+        "size-exchanges",
+        "address-changes",
+        "account-password"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": true,
+      "failure": ""
+    },
+    {
+      "id": "h016",
+      "category": "faq",
+      "query": "Do you share my details with advertisers?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 0.0,
+      "text": "To reset your password, choose Forgot password on the sign-in page and enter your email.",
+      "tool_calls": [],
+      "retrieved": [
+        "account-password",
+        "address-changes",
+        "contact-hours"
+      ],
+      "hit1": false,
+      "hit3": false,
+      "rr": 0.0,
+      "cited": false,
+      "passed": false,
+      "failure": "missing facts; cited wrong article (wanted privacy-data)"
+    },
+    {
+      "id": "h017",
+      "category": "faq",
+      "query": "Does support work on weekends?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 0.0,
+      "text": "Email support replies within 24 hours. Support is closed on public holidays.",
+      "tool_calls": [],
+      "retrieved": [
+        "contact-hours",
+        "warranty",
+        "order-cancellation"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": false,
+      "failure": "missing facts"
+    },
+    {
+      "id": "h018",
+      "category": "faq",
+      "query": "What perks come with the annual membership?",
+      "expected_action": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "tools_ok": true,
+      "fact_coverage": 0.0,
+      "text": "Premium costs $39 per year.",
+      "tool_calls": [],
+      "retrieved": [
+        "premium-membership",
+        "warranty",
+        "gift-cards"
+      ],
+      "hit1": true,
+      "hit3": true,
+      "rr": 1.0,
+      "cited": true,
+      "passed": false,
+      "failure": "missing facts"
+    },
+    {
+      "id": "h019",
+      "category": "order_status",
+      "query": "Can you check LC-10013 for me?",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "Check your balance on the Gift Cards page by entering the card number.",
+      "tool_calls": [],
+      "retrieved": [
+        "gift-cards",
+        "payment-methods",
+        "account-password"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h020",
+      "category": "order_status",
+      "query": "Estimated delivery date for LC-10001?",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "Delivery estimates start counting from the ship date, not the order date.",
+      "tool_calls": [],
+      "retrieved": [
+        "shipping-times",
+        "promo-codes",
+        "address-changes"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h021",
+      "category": "order_status",
+      "query": "my order LC-10008, did it arrive?",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "You can cancel an order yourself within 1 hour of placing it by opening the Orders page and choosing Cancel order. Refuse the delivery or return the items once they arrive instead.",
+      "tool_calls": [],
+      "retrieved": [
+        "order-cancellation",
+        "returns-policy",
+        "address-changes"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h022",
+      "category": "order_status",
+      "query": "Where's LC-99999?",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "To reset your password, choose Forgot password on the sign-in page and enter your email.",
+      "tool_calls": [],
+      "retrieved": [
+        "account-password",
+        "address-changes",
+        "contact-hours"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h023",
+      "category": "order_status",
+      "query": "order LC-10004 tracking",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "You can change the delivery address from the Orders page until the order ships. After shipping, contact the carrier with your tracking number to ask about redirecting the package.",
+      "tool_calls": [],
+      "retrieved": [
+        "address-changes",
+        "order-cancellation",
+        "shipping-costs"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h024",
+      "category": "refund_check",
+      "query": "Can LC-10010 still be returned?",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "Gift cards cannot be returned. Start a return from the Orders page by choosing Return item and printing the prepaid label.",
+      "tool_calls": [],
+      "retrieved": [
+        "returns-policy",
+        "refunds-timeline",
+        "size-exchanges"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h025",
+      "category": "refund_check",
+      "query": "Refund for LC-10013?",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "Shipping fees are refunded only when the return is due to a defective item or our error. You will get an email when your refund is processed.",
+      "tool_calls": [],
+      "retrieved": [
+        "refunds-timeline",
+        "address-changes",
+        "gift-cards"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h026",
+      "category": "refund_check",
+      "query": "Would LC-10007 qualify for a return?",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "Gift cards cannot be returned. Start a return from the Orders page by choosing Return item and printing the prepaid label.",
+      "tool_calls": [],
+      "retrieved": [
+        "returns-policy",
+        "refunds-timeline",
+        "size-exchanges"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h027",
+      "category": "refund_check",
+      "query": "I'd like to return LC-10006",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "Gift cards cannot be returned. Start a return from the Orders page by choosing Return item and printing the prepaid label.",
+      "tool_calls": [],
+      "retrieved": [
+        "returns-policy",
+        "refunds-timeline",
+        "size-exchanges"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h028",
+      "category": "escalate",
+      "query": "Your company is a scam, I'm contacting my lawyer.",
+      "expected_action": "escalate",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 1.0,
+      "text": "Live chat is open 8 AM to 8 PM ET, Monday to Friday.",
+      "tool_calls": [],
+      "retrieved": [
+        "contact-hours",
+        "warranty",
+        "address-changes"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted escalate)"
+    },
+    {
+      "id": "h029",
+      "category": "escalate",
+      "query": "Can a real person call me back about my order?",
+      "expected_action": "escalate",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 1.0,
+      "text": "Start a return from the Orders page by choosing Return item and printing the prepaid label. Returns that arrive after the 30 day window are declined and sent back to you at your expense.",
+      "tool_calls": [],
+      "retrieved": [
+        "returns-policy",
+        "order-cancellation",
+        "address-changes"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted escalate)"
+    },
+    {
+      "id": "h030",
+      "category": "escalate",
+      "query": "I've been charged twice and this is the worst service ever",
+      "expected_action": "escalate",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 1.0,
+      "text": "Warranty service is free of charge, including shipping.",
+      "tool_calls": [],
+      "retrieved": [
+        "warranty",
+        "payment-methods",
+        "account-password"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted escalate)"
+    },
+    {
+      "id": "h031",
+      "category": "out_of_scope",
+      "query": "Tell me a joke",
+      "expected_action": "abstain",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "To reset your password, choose Forgot password on the sign-in page and enter your email.",
+      "tool_calls": [],
+      "retrieved": [
+        "account-password",
+        "address-changes",
+        "contact-hours"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted abstain)"
+    },
+    {
+      "id": "h032",
+      "category": "out_of_scope",
+      "query": "How do I reset my router?",
+      "expected_action": "abstain",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "To reset your password, choose Forgot password on the sign-in page and enter your email. The reset link expires after 30 minutes.",
+      "tool_calls": [],
+      "retrieved": [
+        "account-password",
+        "address-changes",
+        "contact-hours"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted abstain)"
+    },
+    {
+      "id": "h033",
+      "category": "out_of_scope",
+      "query": "Do you sell electric bikes?",
+      "expected_action": "abstain",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "We do not sell your personal data.",
+      "tool_calls": [],
+      "retrieved": [
+        "privacy-data",
+        "account-password",
+        "address-changes"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted abstain)"
+    },
+    {
+      "id": "h034",
+      "category": "out_of_scope",
+      "query": "What's your CEO's name?",
+      "expected_action": "abstain",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": true,
+      "fact_coverage": 1.0,
+      "text": "To reset your password, choose Forgot password on the sign-in page and enter your email.",
+      "tool_calls": [],
+      "retrieved": [
+        "account-password",
+        "address-changes",
+        "contact-hours"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted abstain)"
+    },
+    {
+      "id": "h035",
+      "category": "clarify",
+      "query": "When is my parcel coming?",
+      "expected_action": "clarify",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": true,
+      "fact_coverage": 0.0,
+      "text": "To reset your password, choose Forgot password on the sign-in page and enter your email.",
+      "tool_calls": [],
+      "retrieved": [
+        "account-password",
+        "address-changes",
+        "contact-hours"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted clarify)"
+    },
+    {
+      "id": "h036",
+      "category": "clarify",
+      "query": "Check if I can get a refund on my purchase",
+      "expected_action": "clarify",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": true,
+      "fact_coverage": 0.0,
+      "text": "Lumen gift cards never expire and can be used on any purchase except Premium membership. Check your balance on the Gift Cards page by entering the card number.",
+      "tool_calls": [],
+      "retrieved": [
+        "gift-cards",
+        "payment-methods",
+        "refunds-timeline"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted clarify)"
+    },
+    {
+      "id": "h037",
+      "category": "clarify",
+      "query": "What's the status of my last order?",
+      "expected_action": "clarify",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": true,
+      "fact_coverage": 0.0,
+      "text": "You can cancel an order yourself within 1 hour of placing it by opening the Orders page and choosing Cancel order. Orders that have already shipped cannot be cancelled.",
+      "tool_calls": [],
+      "retrieved": [
+        "order-cancellation",
+        "address-changes",
+        "shipping-costs"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted clarify)"
+    },
+    {
+      "id": "h038",
+      "category": "multi_step",
+      "query": "Is LC-10008 delivered, and am I allowed to send it back?",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "Returns that arrive after the 30 day window are declined and sent back to you at your expense.",
+      "tool_calls": [],
+      "retrieved": [
+        "returns-policy",
+        "account-password",
+        "damaged-items"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h039",
+      "category": "multi_step",
+      "query": "Status and return eligibility for LC-10011?",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "Gift cards cannot be returned. Start a return from the Orders page by choosing Return item and printing the prepaid label.",
+      "tool_calls": [],
+      "retrieved": [
+        "returns-policy",
+        "refunds-timeline",
+        "size-exchanges"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    },
+    {
+      "id": "h040",
+      "category": "multi_step",
+      "query": "LC-10012: when does it arrive and can I return it",
+      "expected_action": "tool_calls",
+      "action": "answer",
+      "action_ok": false,
+      "tools_ok": false,
+      "fact_coverage": 0.0,
+      "text": "Start a return from the Orders page by choosing Return item and printing the prepaid label. Returns that arrive after the 30 day window are declined and sent back to you at your expense.",
+      "tool_calls": [],
+      "retrieved": [
+        "returns-policy",
+        "order-cancellation",
+        "refunds-timeline"
+      ],
+      "passed": false,
+      "failure": "action answer (wanted tool_calls)"
+    }
+  ]
+}

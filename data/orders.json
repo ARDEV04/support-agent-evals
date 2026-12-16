@@ -1,0 +1,20 @@
+{
+  "today": "2026-12-10",
+  "return_window_days": 30,
+  "orders": {
+    "LC-10001": {"status": "shipped", "carrier": "UPS", "eta": "2026-12-12", "delivered_on": null, "final_sale": false},
+    "LC-10002": {"status": "processing", "carrier": null, "eta": "2026-12-14", "delivered_on": null, "final_sale": false},
+    "LC-10003": {"status": "delivered", "carrier": "UPS", "eta": "2026-11-29", "delivered_on": "2026-11-30", "final_sale": false},
+    "LC-10004": {"status": "delivered", "carrier": "FedEx", "eta": "2026-10-19", "delivered_on": "2026-10-20", "final_sale": false},
+    "LC-10005": {"status": "delivered", "carrier": "USPS", "eta": "2026-12-03", "delivered_on": "2026-12-03", "final_sale": true},
+    "LC-10006": {"status": "out_for_delivery", "carrier": "FedEx", "eta": "2026-12-10", "delivered_on": null, "final_sale": false},
+    "LC-10007": {"status": "cancelled", "carrier": null, "eta": null, "delivered_on": null, "final_sale": false},
+    "LC-10008": {"status": "delivered", "carrier": "UPS", "eta": "2026-12-08", "delivered_on": "2026-12-08", "final_sale": false},
+    "LC-10009": {"status": "shipped", "carrier": "DHL", "eta": "2026-12-18", "delivered_on": null, "final_sale": false},
+    "LC-10010": {"status": "delivered", "carrier": "USPS", "eta": "2026-11-12", "delivered_on": "2026-11-12", "final_sale": false},
+    "LC-10011": {"status": "delivered", "carrier": "UPS", "eta": "2026-11-09", "delivered_on": "2026-11-09", "final_sale": false},
+    "LC-10012": {"status": "processing", "carrier": null, "eta": "2026-12-13", "delivered_on": null, "final_sale": false},
+    "LC-10013": {"status": "delivered", "carrier": "FedEx", "eta": "2026-12-01", "delivered_on": "2026-12-01", "final_sale": false},
+    "LC-10014": {"status": "shipped", "carrier": "USPS", "eta": "2026-12-11", "delivered_on": null, "final_sale": false}
+  }
+}

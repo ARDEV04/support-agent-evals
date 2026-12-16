@@ -1,0 +1,135 @@
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from agent_eval.llm import LLMAgent, OpenAICompatibleBackend, parse_json
+from agent_eval.runner import load_cases, run
+
+
+class FakeServer:
+    """Serves scripted chat-completion replies on localhost and records every request it receives."""
+
+    def __init__(self, replies, status=200):
+        self.replies, self.status, self.requests = list(replies), status, []
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["content-length"])))
+                outer.requests.append({"path": self.path, "auth": self.headers.get("authorization"), "body": body})
+                self.send_response(outer.status)
+                self.send_header("content-type", "application/json")
+                self.end_headers()
+                content = outer.replies.pop(0) if outer.replies else "{}"
+                self.wfile.write(json.dumps({"choices": [{"message": {"content": content}}]}).encode())
+
+            def log_message(self, *args):
+                pass
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.httpd.server_port}/v1"
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+@pytest.fixture()
+def serve():
+    servers = []
+
+    def make(replies, status=200):
+        s = FakeServer(replies, status)
+        servers.append(s)
+        return s
+
+    yield make
+    for s in servers:
+        s.close()
+
+
+def agent_for(server):
+    return LLMAgent(OpenAICompatibleBackend(server.url, "test-key", "test-model", timeout=5))
+
+
+def test_parse_json_handles_code_fences_and_noise():
+    assert parse_json('```json\n{"a": 1}\n```') == {"a": 1}
+    assert parse_json('Sure! {"a": 1} hope that helps') == {"a": 1}
+    with pytest.raises(ValueError):
+        parse_json("no json here")
+
+
+def test_faq_answer_single_request_with_auth_and_retrieved_context(serve):
+    server = serve(
+        [
+            json.dumps(
+                {"action": "answer", "answer": "Returns are accepted within 30 days.", "sources": ["returns-policy"]}
+            )
+        ]
+    )
+    resp = agent_for(server).respond("How many days do I have to send something back?")
+    assert resp.action == "answer" and "30 days" in resp.text and resp.sources == ["returns-policy"]
+    req = server.requests[0]
+    assert (
+        req["path"] == "/v1/chat/completions"
+        and req["auth"] == "Bearer test-key"
+        and req["body"]["model"] == "test-model"
+    )
+    assert "Returns policy" in req["body"]["messages"][1]["content"]
+
+
+def test_tool_flow_executes_tools_then_asks_for_the_final_answer(serve):
+    server = serve(
+        [
+            json.dumps(
+                {"action": "tool_calls", "tool_calls": [{"name": "get_order_status", "args": {"order_id": "LC-10001"}}]}
+            ),
+            json.dumps({"answer": "Order LC-10001 is shipped via UPS, expected 2026-12-12."}),
+        ]
+    )
+    resp = agent_for(server).respond("Where is LC-10001?")
+    assert resp.action == "tool_calls" and "2026-12-12" in resp.text
+    assert len(server.requests) == 2
+    assert "2026-12-12" in server.requests[1]["body"]["messages"][-1]["content"]  # the tool result reached the model
+
+
+def test_escalation_runs_the_ticket_tool(serve):
+    server = serve(
+        [
+            json.dumps(
+                {
+                    "action": "escalate",
+                    "tool_calls": [{"name": "create_ticket", "args": {"summary": "angry", "priority": "high"}}],
+                    "answer": "Sorry.",
+                }
+            )
+        ]
+    )
+    agent = agent_for(server)
+    resp = agent.respond("This is a scam")
+    assert resp.action == "escalate" and agent.tools.tickets[0]["priority"] == "high"
+
+
+def test_invalid_output_is_scored_as_a_failure_not_a_crash(serve):
+    resp = agent_for(serve(["I am not JSON"])).respond("hello")
+    assert resp.action == "invalid" and resp.error
+    resp = agent_for(serve([json.dumps({"action": "dance"})])).respond("hello")
+    assert resp.action == "invalid" and "unknown action" in resp.error
+
+
+def test_http_errors_are_reported(serve):
+    resp = agent_for(serve([], status=500)).respond("hello")
+    assert resp.action == "invalid"
+
+
+def test_full_run_through_the_harness_with_a_scripted_model(serve):
+    cases = load_cases("dev")[:2]
+    replies = [
+        json.dumps({"action": "answer", "answer": " ".join(c["expected"]["facts"]), "sources": [c["expected"]["doc"]]})
+        for c in cases
+    ]
+    rep = run(agent_for(serve(replies)), cases=cases)
+    assert rep["summary"]["n"] == 2 and rep["summary"]["passed"] == 2

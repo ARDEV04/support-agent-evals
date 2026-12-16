@@ -1,0 +1,121 @@
+"""Plug a real language model into the harness through any OpenAI-compatible chat endpoint.
+
+    export LLM_BASE_URL=https://your-provider/v1   # default: https://api.openai.com/v1
+    export LLM_API_KEY=...
+    export LLM_MODEL=your-model-name
+    python -m agent_eval run --agent llm --split dev
+
+The agent retrieves the three best articles, asks the model for a JSON decision, executes any tool calls it
+asks for, then asks for the final answer using the tool results. Output that is not valid JSON is scored as a failure.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+from typing import Any
+
+from .kb import load_kb
+from .retrieval import DocRetriever
+from .tools import TOOL_SPECS, ToolBox
+from .types import ACTIONS, Response
+
+SYSTEM = """You are a customer support agent for an online store. Decide how to handle the customer's message.
+Reply with ONE JSON object and nothing else:
+{"action": one of "answer" | "tool_calls" | "clarify" | "abstain" | "escalate",
+ "tool_calls": [{"name": ..., "args": {...}}],
+ "answer": "text for the customer",
+ "sources": ["article ids you used"]}
+Rules: answer only from the articles provided; use tools for questions about a specific order (order ids look like LC-12345);
+ask for the order number if the customer refers to their order without one; use "abstain" for anything outside orders,
+shipping, returns, payments and accounts; use "escalate" with a create_ticket call (priority "high" if the customer is angry
+or threatens legal action, otherwise "normal") when the customer is upset or asks for a human.
+Tools: """ + json.dumps(TOOL_SPECS)
+
+
+class BackendError(RuntimeError):
+    pass
+
+
+class OpenAICompatibleBackend:
+    def __init__(
+        self, base_url: str | None = None, api_key: str | None = None, model: str | None = None, timeout: float = 60
+    ):
+        self.base_url = (base_url or os.environ.get("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+        self.api_key = api_key or os.environ.get("LLM_API_KEY", "")
+        self.model = model or os.environ.get("LLM_MODEL", "")
+        self.timeout = timeout
+
+    def chat(self, messages: list[dict[str, str]]) -> str:
+        body = json.dumps({"model": self.model, "messages": messages, "temperature": 0}).encode()
+        req = urllib.request.Request(
+            f"{self.base_url}/chat/completions",
+            data=body,
+            method="POST",
+            headers={"content-type": "application/json", "authorization": f"Bearer {self.api_key}"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                return json.loads(resp.read())["choices"][0]["message"]["content"]
+        except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
+            raise BackendError(str(exc)) from exc
+
+
+def parse_json(text: str) -> dict[str, Any]:
+    cleaned = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M).strip()
+    start, end = cleaned.find("{"), cleaned.rfind("}")
+    if start < 0 or end < start:
+        raise ValueError("no JSON object in model output")
+    value = json.loads(cleaned[start : end + 1])
+    if not isinstance(value, dict):
+        raise ValueError("model output is not a JSON object")
+    return value
+
+
+class LLMAgent:
+    name = "llm"
+
+    def __init__(self, backend: Any | None = None, tools: ToolBox | None = None):
+        self.backend = backend or OpenAICompatibleBackend()
+        self.tools = tools or ToolBox()
+        docs = load_kb()
+        self.docs = {d.id: d for d in docs}
+        self.retriever = DocRetriever(docs)
+
+    def respond(self, query: str) -> Response:
+        hits = self.retriever.search(query, 3)
+        retrieved = [h[0] for h in hits]
+        context = "\n\n".join(f"[{i}] {self.docs[i].title}\n{self.docs[i].body}" for i in retrieved)
+        messages = [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": f"Articles:\n{context}\n\nCustomer: {query}"},
+        ]
+        try:
+            first = parse_json(self.backend.chat(messages))
+            action = first.get("action")
+            if action not in ACTIONS:
+                raise ValueError(f"unknown action {action!r}")
+            calls = [c for c in first.get("tool_calls") or [] if isinstance(c, dict) and "name" in c]
+            text = str(first.get("answer") or "")
+            sources = [s for s in first.get("sources") or [] if isinstance(s, str)]
+            if calls and action == "tool_calls":
+                results = [self.tools.call(c["name"], c.get("args") or {}) for c in calls]
+                messages += [
+                    {"role": "assistant", "content": json.dumps(first)},
+                    {
+                        "role": "user",
+                        "content": "Tool results: "
+                        + json.dumps(results)
+                        + '\nNow reply with JSON {"answer": "..."} for the customer.',
+                    },
+                ]
+                text = str(parse_json(self.backend.chat(messages)).get("answer") or "")
+            elif calls and action == "escalate":
+                for c in calls:
+                    self.tools.call(c["name"], c.get("args") or {})
+            return Response(action, text, tool_calls=calls, retrieved=retrieved, sources=sources)
+        except (BackendError, ValueError, json.JSONDecodeError) as exc:
+            return Response("invalid", "", retrieved=retrieved, error=str(exc))
