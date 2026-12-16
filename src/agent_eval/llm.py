@@ -56,7 +56,9 @@ def load_dotenv(paths: list[Path] | None = None) -> list[Path]:
             key = key.strip()
             for prefix in ("export ", "set ", "$env:"):  # tolerate shell syntax pasted into a .env file
                 key = key.removeprefix(prefix).strip()
-            os.environ.setdefault(key, value.strip().strip("\"'"))
+            value = value.strip().strip("\"'").strip()
+            if value and not os.environ.get(key):  # a variable that exists but is empty does not count
+                os.environ[key] = value
         loaded.append(path)
     return loaded
 
@@ -74,9 +76,19 @@ class OpenAICompatibleBackend:
         """Fail fast with a readable message instead of scoring every case as an HTTP error."""
         missing = [n for n, v in (("LLM_API_KEY", self.api_key), ("LLM_MODEL", self.model)) if not v]
         if missing:
+            seen = []
+            for path in (Path.cwd() / ".env", Path(__file__).resolve().parents[2] / ".env"):
+                if path.is_file():
+                    names = []
+                    for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+                        if "=" in line and not line.strip().startswith("#"):
+                            k, v = line.split("=", 1)
+                            names.append(f"{k.strip()} (value length {len(v.strip().strip(chr(34) + chr(39)))})")
+                    seen.append(f"{path}: {', '.join(names) or 'no KEY=VALUE lines'}")
+            where = "; ".join(seen) or "no .env file found in the current folder or the project folder"
             raise SystemExit(
                 f"Missing {', '.join(missing)}. Set them as environment variables or put KEY=VALUE lines in a .env file "
-                "in the project folder (see .env.example)."
+                f"in the project folder (see .env.example). Looked at: {where}"
             )
 
     def chat(self, messages: list[dict[str, str]]) -> str:

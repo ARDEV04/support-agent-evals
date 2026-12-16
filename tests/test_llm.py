@@ -162,3 +162,23 @@ def test_missing_credentials_fail_fast_with_a_clear_message(monkeypatch, tmp_pat
     backend.api_key = backend.model = ""
     with pytest.raises(SystemExit, match="LLM_API_KEY, LLM_MODEL"):
         backend.require_config()
+
+
+def test_empty_environment_variable_is_overridden_and_diagnostic_hides_values(tmp_path, monkeypatch):
+    from agent_eval.llm import load_dotenv
+
+    env = tmp_path / ".env"
+    env.write_text("LLM_API_KEY=secret-value\nLLM_MODEL=m\n")
+    monkeypatch.setenv("LLM_API_KEY", "")  # exists but empty, as a half-finished shell session can leave it
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    load_dotenv([env])
+    import os
+
+    assert os.environ["LLM_API_KEY"] == "secret-value"
+    monkeypatch.chdir(tmp_path)
+    backend = OpenAICompatibleBackend("http://x/v1", "k", "m")
+    backend.api_key = ""
+    with pytest.raises(SystemExit) as info:
+        backend.require_config()
+    message = str(info.value)
+    assert "LLM_API_KEY (value length 12)" in message and "secret-value" not in message
