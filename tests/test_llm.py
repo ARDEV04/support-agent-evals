@@ -18,7 +18,14 @@ class FakeServer:
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["content-length"])))
-                outer.requests.append({"path": self.path, "auth": self.headers.get("authorization"), "body": body})
+                outer.requests.append(
+                    {
+                        "path": self.path,
+                        "auth": self.headers.get("authorization"),
+                        "ua": self.headers.get("user-agent"),
+                        "body": body,
+                    }
+                )
                 self.send_response(outer.status)
                 self.send_header("content-type", "application/json")
                 self.end_headers()
@@ -73,6 +80,7 @@ def test_faq_answer_single_request_with_auth_and_retrieved_context(serve):
     resp = agent_for(server).respond("How many days do I have to send something back?")
     assert resp.action == "answer" and "30 days" in resp.text and resp.sources == ["returns-policy"]
     req = server.requests[0]
+    assert req["ua"].startswith("support-agent-evals/")  # some providers block the default Python user agent
     assert (
         req["path"] == "/v1/chat/completions"
         and req["auth"] == "Bearer test-key"
@@ -122,7 +130,7 @@ def test_invalid_output_is_scored_as_a_failure_not_a_crash(serve):
 
 def test_http_errors_are_reported(serve):
     resp = agent_for(serve([], status=500)).respond("hello")
-    assert resp.action == "invalid"
+    assert resp.action == "invalid" and "HTTP 500" in resp.error
 
 
 def test_full_run_through_the_harness_with_a_scripted_model(serve):
@@ -196,3 +204,13 @@ def test_backend_created_with_no_arguments_reads_the_env_file_in_the_current_fol
     backend = OpenAICompatibleBackend()
     backend.require_config()
     assert (backend.base_url, backend.api_key, backend.model) == ("http://localhost:9/v1", "abc", "some-model")
+
+
+def test_cli_warns_when_responses_fail_before_scoring(serve, capsys):
+    from agent_eval.cli import print_summary
+
+    cases = load_cases("dev")[:3]
+    rep = run(agent_for(serve([], status=500)), cases=cases)
+    print_summary(rep)
+    out = capsys.readouterr().out
+    assert "WARNING: 3 of 3 responses failed" in out and "HTTP 500" in out

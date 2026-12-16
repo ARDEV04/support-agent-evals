@@ -104,6 +104,7 @@
         "order-cancellation",
         "returns-policy"
       ],
+      "error": null,
       "hit1": false,
       "hit3": false,
       "rr": 0.0,
@@ -127,6 +128,7 @@
         "premium-membership",
         "damaged-items"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -150,6 +152,7 @@
         "warranty",
         "premium-membership"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -173,6 +176,7 @@
         "premium-membership",
         "payment-methods"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -196,6 +200,7 @@
         "damaged-items",
         "account-password"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -219,6 +224,7 @@
         "size-exchanges",
         "damaged-items"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -242,6 +248,7 @@
         "refunds-timeline",
         "address-changes"
       ],
+      "error": null,
       "hit1": false,
       "hit3": true,
       "rr": 0.5,
@@ -265,6 +272,7 @@
         "gift-cards",
         "order-cancellation"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -288,6 +296,7 @@
         "premium-membership",
         "shipping-times"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -311,6 +320,7 @@
         "premium-membership",
         "shipping-costs"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -334,6 +344,7 @@
         "account-password",
         "address-changes"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -357,6 +368,7 @@
         "gift-cards",
         "damaged-items"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -380,6 +392,7 @@
         "payment-methods",
         "contact-hours"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -403,6 +416,7 @@
         "shipping-costs",
         "size-exchanges"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -426,6 +440,7 @@
         "address-changes",
         "contact-hours"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -449,6 +464,7 @@
         "address-changes",
         "privacy-data"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -472,6 +488,7 @@
         "payment-methods",
         "returns-policy"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -495,6 +512,7 @@
         "returns-policy",
         "refunds-timeline"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -518,6 +536,7 @@
         "damaged-items",
         "account-password"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -541,6 +560,7 @@
         "damaged-items",
         "account-password"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -564,6 +584,7 @@
         "payment-methods",
         "premium-membership"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -587,6 +608,7 @@
         "payment-methods",
         "premium-membership"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -610,6 +632,7 @@
         "account-password",
         "damaged-items"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -633,6 +656,7 @@
         "account-password",
         "address-changes"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -656,6 +680,7 @@
         "account-password",
         "address-changes"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -679,6 +704,7 @@
         "order-cancellation",
         "account-password"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -702,6 +728,7 @@
         "premium-membership",
         "warranty"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -725,6 +752,7 @@
         "contact-hours",
         "shipping-costs"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -748,6 +776,7 @@
         "order-cancellation",
         "gift-cards"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -771,6 +800,7 @@
         "shipping-times",
         "premium-membership"
       ],
+      "error": null,
       "hit1": true,
       "hit3": true,
       "rr": 1.0,
@@ -797,6 +827,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -819,6 +850,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -841,6 +873,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -863,6 +896,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -885,6 +919,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -907,6 +942,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -929,6 +965,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -951,6 +988,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -973,6 +1011,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -995,6 +1034,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1017,6 +1057,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1039,6 +1080,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1061,6 +1103,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1083,6 +1126,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1106,6 +1150,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1129,6 +1174,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1152,6 +1198,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1175,6 +1222,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1194,6 +1242,7 @@
         "account-password",
         "address-changes"
       ],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1213,6 +1262,7 @@
         "account-password",
         "address-changes"
       ],
+      "error": null,
       "passed": false,
       "failure": "action answer (wanted abstain)"
     },
@@ -1232,6 +1282,7 @@
         "address-changes",
         "contact-hours"
       ],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1251,6 +1302,7 @@
         "account-password",
         "address-changes"
       ],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1270,6 +1322,7 @@
         "address-changes",
         "contact-hours"
       ],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1285,6 +1338,7 @@
       "text": "Happy to help. Could you share your order number (it looks like LC-12345) so I can look into it?",
       "tool_calls": [],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1300,6 +1354,7 @@
       "text": "Happy to help. Could you share your order number (it looks like LC-12345) so I can look into it?",
       "tool_calls": [],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1315,6 +1370,7 @@
       "text": "Happy to help. Could you share your order number (it looks like LC-12345) so I can look into it?",
       "tool_calls": [],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1330,6 +1386,7 @@
       "text": "Happy to help. Could you share your order number (it looks like LC-12345) so I can look into it?",
       "tool_calls": [],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1358,6 +1415,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1386,6 +1444,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     },
@@ -1414,6 +1473,7 @@
         }
       ],
       "retrieved": [],
+      "error": null,
       "passed": true,
       "failure": ""
     }

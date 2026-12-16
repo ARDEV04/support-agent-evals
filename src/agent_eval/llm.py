@@ -99,11 +99,19 @@ class OpenAICompatibleBackend:
             f"{self.base_url}/chat/completions",
             data=body,
             method="POST",
-            headers={"content-type": "application/json", "authorization": f"Bearer {self.api_key}"},
+            headers={
+                "content-type": "application/json",
+                "authorization": f"Bearer {self.api_key}",
+                "user-agent": "support-agent-evals/0.1 (+https://github.com/ARDEV04/support-agent-evals)",
+                "accept": "application/json",
+            },
         )
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 return json.loads(resp.read())["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")[:300]
+            raise BackendError(f"HTTP {exc.code} from {self.base_url}: {detail}") from exc
         except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
             raise BackendError(str(exc)) from exc
 

@@ -237,12 +237,12 @@ src/agent_eval/
   cli.py         run / failures / compare / report / gate
 data/            articles, orders, labelled cases
 reports/         RESULTS.md, pass_rate.png, runs/*.json (every case, every version)
-tests/           50 tests
+tests/           51 tests
 ```
 
 ## Tests
 
-`pytest` runs 50 tests, in four groups:
+`pytest` runs 51 tests, in four groups:
 
 * **Data integrity** (`test_data.py`): labels are consistent with the articles; no duplicated or leaked queries.
 * **The scorer** (`test_metrics.py`): a perfect "oracle" agent scores 100%; "always abstain" passes only the

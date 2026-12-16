@@ -42,6 +42,11 @@ def print_summary(rep: dict[str, Any]) -> None:
         f"  tool accuracy {_pct(s['tool_accuracy'])}  abstain recall {_pct(s['abstain_recall'])}  precision {_pct(s['abstain_precision'])}  false abstain {_pct(s['false_abstain_rate'])}"
     )
     print(f"  mean answer length {s['mean_answer_words']:.0f} words")
+    errors = [r for r in rep["results"] if r.get("error")]
+    if errors:
+        print(
+            f"  WARNING: {len(errors)} of {s['n']} responses failed before scoring. First error: {errors[0]['error']}"
+        )
 
 
 def diff_runs(a: dict[str, Any], b: dict[str, Any]) -> tuple[list[dict], list[dict]]:
@@ -185,7 +190,10 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "failures":
         for r in rep["results"]:
             if not r["passed"]:
-                print(f"{r['id']} [{r['category']}] {r['query']}\n    -> {r['failure']}: {r['text'][:110]}")
+                print(
+                    f"{r['id']} [{r['category']}] {r['query']}\n    -> {r['failure']}: {r['text'][:110]}"
+                    + (f"\n    error: {r['error']}" if r.get("error") else "")
+                )
     elif args.cmd == "gate":
         rate = rep["summary"]["pass_rate"]
         print(f"{args.agent} on {args.split}: {rate * 100:.1f}% (minimum {args.min_pass * 100:.0f}%)")
