@@ -67,6 +67,8 @@ class OpenAICompatibleBackend:
     def __init__(
         self, base_url: str | None = None, api_key: str | None = None, model: str | None = None, timeout: float = 60
     ):
+        if not (base_url and api_key and model):
+            load_dotenv()
         self.base_url = (base_url or os.environ.get("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
         self.api_key = api_key or os.environ.get("LLM_API_KEY", "")
         self.model = model or os.environ.get("LLM_MODEL", "")

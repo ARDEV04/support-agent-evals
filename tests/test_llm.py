@@ -182,3 +182,17 @@ def test_empty_environment_variable_is_overridden_and_diagnostic_hides_values(tm
         backend.require_config()
     message = str(info.value)
     assert "LLM_API_KEY (value length 12)" in message and "secret-value" not in message
+
+
+def test_backend_created_with_no_arguments_reads_the_env_file_in_the_current_folder(tmp_path, monkeypatch):
+    """The real startup path: this is what `python -m agent_eval run --agent llm` does."""
+    for name in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
+        monkeypatch.setenv(name, "x")  # registers cleanup so values loaded below do not leak between tests
+        monkeypatch.delenv(name)
+    (tmp_path / ".env").write_text(
+        '$env:LLM_BASE_URL="http://localhost:9/v1"\n$env:LLM_API_KEY="abc"\nLLM_MODEL=some-model\n'
+    )
+    monkeypatch.chdir(tmp_path)
+    backend = OpenAICompatibleBackend()
+    backend.require_config()
+    assert (backend.base_url, backend.api_key, backend.model) == ("http://localhost:9/v1", "abc", "some-model")
