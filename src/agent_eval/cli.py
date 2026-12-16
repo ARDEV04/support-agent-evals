@@ -162,9 +162,21 @@ def main(argv: list[str] | None = None) -> int:
     cp.add_argument("a")
     cp.add_argument("b")
     cp.add_argument("--split", default="dev", choices=["dev", "heldout", "all"])
+    sub.add_parser("models", help="list the model ids your provider serves (uses LLM_BASE_URL and LLM_API_KEY)")
     sub.add_parser("report", help="run every version on both splits and write reports/RESULTS.md and the chart")
     args = p.parse_args(argv)
 
+    if args.cmd == "models":
+        from .llm import BackendError, OpenAICompatibleBackend
+
+        backend = OpenAICompatibleBackend()
+        if not backend.api_key:
+            raise SystemExit("Missing LLM_API_KEY (environment variable or .env file).")
+        try:
+            print("\n".join(backend.list_models()))
+        except BackendError as exc:
+            raise SystemExit(str(exc)) from exc
+        return 0
     if args.cmd == "report":
         render_report()
         print(f"wrote {REPORTS / 'RESULTS.md'}")

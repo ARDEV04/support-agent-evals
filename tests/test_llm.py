@@ -214,3 +214,32 @@ def test_cli_warns_when_responses_fail_before_scoring(serve, capsys):
     print_summary(rep)
     out = capsys.readouterr().out
     assert "WARNING: 3 of 3 responses failed" in out and "HTTP 500" in out
+
+
+def test_models_command_lists_ids_from_the_provider(monkeypatch, capsys):
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    from agent_eval.cli import main
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            assert self.path == "/v1/models" and self.headers["authorization"] == "Bearer k"
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"data": [{"id": "b-model"}, {"id": "a-model"}]}).encode())
+
+        def log_message(self, *args):
+            pass
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    monkeypatch.setenv("LLM_BASE_URL", f"http://127.0.0.1:{httpd.server_port}/v1")
+    monkeypatch.setenv("LLM_API_KEY", "k")
+    try:
+        assert main(["models"]) == 0
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert capsys.readouterr().out.split() == ["a-model", "b-model"]

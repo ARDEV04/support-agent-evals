@@ -93,6 +93,25 @@ class OpenAICompatibleBackend:
                 f"in the project folder (see .env.example). Looked at: {where}"
             )
 
+    def list_models(self) -> list[str]:
+        req = urllib.request.Request(
+            f"{self.base_url}/models",
+            headers={
+                "authorization": f"Bearer {self.api_key}",
+                "user-agent": "support-agent-evals/0.1",
+                "accept": "application/json",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                return sorted(m["id"] for m in json.loads(resp.read())["data"])
+        except urllib.error.HTTPError as exc:
+            raise BackendError(
+                f"HTTP {exc.code} from {self.base_url}: {exc.read().decode('utf-8', 'replace')[:300]}"
+            ) from exc
+        except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
+            raise BackendError(str(exc)) from exc
+
     def chat(self, messages: list[dict[str, str]]) -> str:
         body = json.dumps({"model": self.model, "messages": messages, "temperature": 0}).encode()
         req = urllib.request.Request(

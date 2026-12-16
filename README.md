@@ -166,6 +166,7 @@ LLM_MODEL=llama-3.3-70b-versatile               # any model your provider serves
 ```
 
 ```bash
+python -m agent_eval models                       # lists the model ids your key can use
 python -m agent_eval run --agent llm --split dev
 python -m agent_eval failures --agent llm --split heldout
 ```
@@ -237,12 +238,12 @@ src/agent_eval/
   cli.py         run / failures / compare / report / gate
 data/            articles, orders, labelled cases
 reports/         RESULTS.md, pass_rate.png, runs/*.json (every case, every version)
-tests/           51 tests
+tests/           52 tests
 ```
 
 ## Tests
 
-`pytest` runs 51 tests, in four groups:
+`pytest` runs 52 tests, in four groups:
 
 * **Data integrity** (`test_data.py`): labels are consistent with the articles; no duplicated or leaked queries.
 * **The scorer** (`test_metrics.py`): a perfect "oracle" agent scores 100%; "always abstain" passes only the
