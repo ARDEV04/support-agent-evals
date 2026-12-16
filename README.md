@@ -176,7 +176,23 @@ runs any tool calls against the mock order system, feeds the results back for th
 Output that is not valid JSON counts as a failed case, not a crash.
 
 The adapter is tested against a fake local server (request shape, auth header, two-turn tool flow, malformed output,
-HTTP errors). **I have not run it against a live model**, and no result in this repo comes from one.
+HTTP errors, rate limits). Rate-limit responses (HTTP 429) are retried after the wait the server asks for; a daily quota
+that would take longer than about a minute fails immediately with a clear message instead of appearing to hang.
+
+### The agentic agent
+
+`--agent agentic` ([`agentic.py`](src/agent_eval/agentic.py)) runs a bounded tool-use loop instead of a fixed
+retrieve-then-answer flow. The model decides each step: `search_kb`, `get_order_status`, `check_refund_eligibility`,
+`create_ticket`, or a final decision. Repeated identical calls are served from a cache, malformed JSON gets one repair
+attempt, and the loop stops after 6 steps. Only order and ticket calls count as `tool_calls` for scoring.
+
+First live result, one run, dev split only (60 cases, `openai/gpt-oss-120b` on Groq's free tier):
+**26/60 = 43% (95% CI 32% to 56%)**. By category: out_of_scope 80%, escalate 75%, clarify 50%, faq 40%,
+order_status 38%, refund_check 33%, multi_step 0%. Retrieval hit@1 was 50%, below the keyword BM25 retriever's 93% on
+dev, and 6 of 60 responses errored when the model tried to call a tool that does not exist. **This is a baseline, not a
+tuned result.** I did not look at the failing cases, did not tune the prompt, and have not scored held-out. The run
+could not be repeated the same day because the free tier allows 100 requests per model per day. Model output is
+nondeterministic, so a rerun will differ.
 
 To score a different kind of agent, implement `respond(query) -> Response` (see `agent_eval/types.py`).
 
@@ -232,18 +248,19 @@ src/agent_eval/
   retrieval.py   word-overlap baseline, BM25, best-sentence selection, coverage
   tools.py       mock order system and the three tools, plus reply rendering
   agents.py      v0 to v3
-  llm.py         OpenAI-compatible adapter and the model-backed agent
+  llm.py         OpenAI-compatible adapter and the single-pass model-backed agent
+  agentic.py     tool-use loop agent (search, order tools, tickets)
   metrics.py     case scoring, aggregation, confusion matrix, Wilson interval
   runner.py      run an agent over a split, save reports
   cli.py         run / failures / compare / report / gate
 data/            articles, orders, labelled cases
 reports/         RESULTS.md, pass_rate.png, runs/*.json (every case, every version)
-tests/           53 tests
+tests/           62 tests
 ```
 
 ## Tests
 
-`pytest` runs 53 tests, in four groups:
+`pytest` runs 62 tests, in five groups:
 
 * **Data integrity** (`test_data.py`): labels are consistent with the articles; no duplicated or leaked queries.
 * **The scorer** (`test_metrics.py`): a perfect "oracle" agent scores 100%; "always abstain" passes only the
@@ -252,7 +269,8 @@ tests/           53 tests
   confirmed the tests fail each time.
 * **Agents** (`test_agents.py`): every version improves on the last on both splits, a later version never breaks a dev
   case an earlier one passed, regression floors (v3 at least 90% on dev and 60% on held-out), determinism.
-* **Model adapter** (`test_llm.py`): against a local fake server.
+* **Model adapter** (`test_llm.py`): against a local fake server, including rate limits.
+* **Agentic agent** (`test_agentic.py`): a scripted fake model; loop, caching, repair and step limit.
 
 CI runs ruff, pytest on Python 3.10 to 3.13, regenerates the report, and fails the build if v3 drops below 85% on dev
 or 60% on held-out. Those floors are regression guards, not quality claims.
@@ -268,7 +286,7 @@ or 60% on held-out. Those floors are regression guards, not quality claims.
 * **Extractive agents.** The reference agents copy sentences from the articles, so they cannot be unfaithful in
   the way a generative model can. Faithfulness and tone checks matter for a model-backed agent and are not covered.
 * **Single-turn.** Every case is one customer message. Multi-turn behaviour (follow-ups, corrections) is not measured.
-* **No live-model results.** See above.
+* **One live-model result.** A single untuned dev run of the agentic agent (above); no held-out result and no repeat runs.
 
 ## FAQ
 

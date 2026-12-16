@@ -286,3 +286,33 @@ def test_auto_model_prefers_known_good_models_and_skips_non_chat_models():
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_rate_limit_is_retried_after_the_requested_wait(serve, monkeypatch):
+    import agent_eval.llm as llm
+
+    waits = []
+    monkeypatch.setattr(llm.time, "sleep", waits.append)
+    server = serve([])
+    codes = iter([429, 200])
+    original = server.httpd.RequestHandlerClass.do_POST
+
+    def do_POST(self):
+        server.status = next(codes)
+        original(self)
+
+    monkeypatch.setattr(server.httpd.RequestHandlerClass, "do_POST", do_POST)
+    server.replies = ["{}", '{"action": "answer", "answer": "hi"}']
+    resp = agent_for(server).respond("hello")
+    assert len(waits) == 1 and resp.action == "answer"
+
+
+def test_daily_quota_fails_fast_instead_of_sleeping(serve, monkeypatch):
+    import agent_eval.llm as llm
+
+    waits = []
+    monkeypatch.setattr(llm.time, "sleep", waits.append)
+    server = serve(["{}"], status=429)
+    server.replies = ['{"error": {"message": "Rate limit reached ... Please try again in 14m24s."}}']
+    resp = agent_for(server).respond("hello")
+    assert resp.action == "invalid" and "quota exhausted" in resp.error and waits == []

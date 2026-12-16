@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -65,7 +66,12 @@ def load_dotenv(paths: list[Path] | None = None) -> list[Path]:
 
 class OpenAICompatibleBackend:
     def __init__(
-        self, base_url: str | None = None, api_key: str | None = None, model: str | None = None, timeout: float = 60
+        self,
+        base_url: str | None = None,
+        api_key: str | None = None,
+        model: str | None = None,
+        timeout: float = 60,
+        max_retries: int = 8,
     ):
         if not (base_url and api_key and model):
             load_dotenv()
@@ -73,6 +79,7 @@ class OpenAICompatibleBackend:
         self.api_key = api_key or os.environ.get("LLM_API_KEY", "")
         self.model = model or os.environ.get("LLM_MODEL", "")
         self.timeout = timeout
+        self.max_retries = max_retries
 
     def require_config(self) -> None:
         """Fail fast with a readable message instead of scoring every case as an HTTP error."""
@@ -145,14 +152,37 @@ class OpenAICompatibleBackend:
                 "accept": "application/json",
             },
         )
+        for attempt in range(self.max_retries + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    return json.loads(resp.read())["choices"][0]["message"]["content"]
+            except urllib.error.HTTPError as exc:
+                detail = exc.read().decode("utf-8", "replace")[:300]
+                if exc.code == 429 and attempt < self.max_retries:  # rate limited: wait as long as the server asks
+                    delay = self._retry_delay(exc, detail)
+                    if (
+                        delay > 65
+                    ):  # a daily quota, not a per-minute one: waiting inside a run would just look like a hang
+                        raise BackendError(f"HTTP 429 (quota exhausted, retry in ~{delay:.0f}s): {detail}") from exc
+                    time.sleep(delay)
+                    continue
+                raise BackendError(f"HTTP {exc.code} from {self.base_url}: {detail}") from exc
+            except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
+                raise BackendError(str(exc)) from exc
+        raise BackendError("rate limited; retries exhausted")  # pragma: no cover
+
+    @staticmethod
+    def _retry_delay(exc: urllib.error.HTTPError, detail: str) -> float:
+        header = exc.headers.get("retry-after") if exc.headers else None
+        match = re.search(r"try again in (?:(\d+)h)?(?:(\d+)m)?([\d.]+)?s?", detail)
+        value = header
+        if not value and match and any(match.groups()):
+            h, m, sec = (float(g) if g else 0 for g in match.groups())
+            value = h * 3600 + m * 60 + sec
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                return json.loads(resp.read())["choices"][0]["message"]["content"]
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", "replace")[:300]
-            raise BackendError(f"HTTP {exc.code} from {self.base_url}: {detail}") from exc
-        except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
-            raise BackendError(str(exc)) from exc
+            return float(value) + 1 if value else 8
+        except ValueError:
+            return 8
 
 
 def parse_json(text: str) -> dict[str, Any]:

@@ -13,7 +13,8 @@ VERSIONS = list(AGENTS)
 
 
 def _agent(name: str):
-    if name == "llm":
+    if name in ("llm", "agentic"):
+        from .agentic import AgenticAgent
         from .llm import LLMAgent, OpenAICompatibleBackend
 
         backend = OpenAICompatibleBackend()
@@ -26,7 +27,7 @@ def _agent(name: str):
             except BackendError as exc:
                 raise SystemExit(f"Could not choose a model automatically: {exc}") from exc
         print(f"model: {backend.model} at {backend.base_url}", file=sys.stderr)
-        return LLMAgent(backend)
+        return (AgenticAgent if name == "agentic" else LLMAgent)(backend)
     return make_agent(name)
 
 
@@ -159,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("run", "failures", "gate"):
         sp = sub.add_parser(name)
-        sp.add_argument("--agent", default="v3", help="v0, v1, v2, v3 or llm")
+        sp.add_argument("--agent", default="v3", help="v0, v1, v2, v3, llm or agentic")
         sp.add_argument("--split", default="dev", choices=["dev", "heldout", "all"])
         if name == "run":
             sp.add_argument("--save", action="store_true", help="write the full report to reports/runs/")
