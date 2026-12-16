@@ -16,6 +16,7 @@ import os
 import re
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Any
 
 from .kb import load_kb
@@ -40,6 +41,24 @@ class BackendError(RuntimeError):
     pass
 
 
+def load_dotenv(paths: list[Path] | None = None) -> list[Path]:
+    """Reads KEY=VALUE lines from a .env file into the environment (existing variables win). Returns files read."""
+    candidates = paths if paths is not None else [Path.cwd() / ".env", Path(__file__).resolve().parents[2] / ".env"]
+    loaded = []
+    for path in candidates:
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip().removeprefix("export ").strip()
+            os.environ.setdefault(key, value.strip().strip("\"'"))
+        loaded.append(path)
+    return loaded
+
+
 class OpenAICompatibleBackend:
     def __init__(
         self, base_url: str | None = None, api_key: str | None = None, model: str | None = None, timeout: float = 60
@@ -48,6 +67,15 @@ class OpenAICompatibleBackend:
         self.api_key = api_key or os.environ.get("LLM_API_KEY", "")
         self.model = model or os.environ.get("LLM_MODEL", "")
         self.timeout = timeout
+
+    def require_config(self) -> None:
+        """Fail fast with a readable message instead of scoring every case as an HTTP error."""
+        missing = [n for n, v in (("LLM_API_KEY", self.api_key), ("LLM_MODEL", self.model)) if not v]
+        if missing:
+            raise SystemExit(
+                f"Missing {', '.join(missing)}. Set them as environment variables or put KEY=VALUE lines in a .env file "
+                "in the project folder (see .env.example)."
+            )
 
     def chat(self, messages: list[dict[str, str]]) -> str:
         body = json.dumps({"model": self.model, "messages": messages, "temperature": 0}).encode()

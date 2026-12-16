@@ -133,3 +133,32 @@ def test_full_run_through_the_harness_with_a_scripted_model(serve):
     ]
     rep = run(agent_for(serve(replies)), cases=cases)
     assert rep["summary"]["n"] == 2 and rep["summary"]["passed"] == 2
+
+
+def test_dotenv_loads_values_without_overriding_the_environment(tmp_path, monkeypatch):
+    from agent_eval.llm import load_dotenv
+
+    env = tmp_path / ".env"
+    env.write_text(
+        '# comment\nexport LLM_MODEL="my-model"\nLLM_API_KEY = abc123 \nLLM_BASE_URL=http://x/v1\nnot a pair\n',
+        encoding="utf-8-sig",
+    )
+    for name in ("LLM_MODEL", "LLM_API_KEY"):
+        monkeypatch.setenv(name, "placeholder")  # registers cleanup so the values loaded below do not leak
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("LLM_BASE_URL", "http://already/set")
+    assert load_dotenv([env, tmp_path / "missing.env"]) == [env]
+    import os
+
+    assert os.environ["LLM_MODEL"] == "my-model" and os.environ["LLM_API_KEY"] == "abc123"
+    assert os.environ["LLM_BASE_URL"] == "http://already/set"
+
+
+def test_missing_credentials_fail_fast_with_a_clear_message(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)  # no .env here
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    backend = OpenAICompatibleBackend("http://x/v1", "", "")
+    backend.api_key = backend.model = ""
+    with pytest.raises(SystemExit, match="LLM_API_KEY, LLM_MODEL"):
+        backend.require_config()

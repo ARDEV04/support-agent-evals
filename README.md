@@ -156,12 +156,16 @@ be a new version scored against the same cases.
 
 ## Score your own model
 
-`agent_eval/llm.py` runs any OpenAI-compatible chat endpoint through the same cases:
+`agent_eval/llm.py` runs any OpenAI-compatible chat endpoint through the same cases. Put your settings in a `.env` file in
+the project folder (copy `.env.example`; `.env` is git-ignored) or export them as environment variables:
+
+```
+LLM_BASE_URL=https://api.groq.com/openai/v1     # default https://api.openai.com/v1
+LLM_API_KEY=...
+LLM_MODEL=llama-3.3-70b-versatile               # any model your provider serves
+```
 
 ```bash
-export LLM_BASE_URL=https://your-provider/v1     # default https://api.openai.com/v1
-export LLM_API_KEY=...
-export LLM_MODEL=your-model-name
 python -m agent_eval run --agent llm --split dev
 python -m agent_eval failures --agent llm --split heldout
 ```
@@ -233,12 +237,12 @@ src/agent_eval/
   cli.py         run / failures / compare / report / gate
 data/            articles, orders, labelled cases
 reports/         RESULTS.md, pass_rate.png, runs/*.json (every case, every version)
-tests/           46 tests
+tests/           48 tests
 ```
 
 ## Tests
 
-`pytest` runs 46 tests, in four groups:
+`pytest` runs 48 tests, in four groups:
 
 * **Data integrity** (`test_data.py`): labels are consistent with the articles; no duplicated or leaked queries.
 * **The scorer** (`test_metrics.py`): a perfect "oracle" agent scores 100%; "always abstain" passes only the

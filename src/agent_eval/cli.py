@@ -14,9 +14,12 @@ VERSIONS = list(AGENTS)
 
 def _agent(name: str):
     if name == "llm":
-        from .llm import LLMAgent
+        from .llm import LLMAgent, OpenAICompatibleBackend
 
-        return LLMAgent()
+        backend = OpenAICompatibleBackend()
+        backend.require_config()
+        print(f"model: {backend.model} at {backend.base_url}", file=sys.stderr)
+        return LLMAgent(backend)
     return make_agent(name)
 
 
