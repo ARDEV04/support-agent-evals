@@ -243,3 +243,46 @@ def test_models_command_lists_ids_from_the_provider(monkeypatch, capsys):
         httpd.shutdown()
         httpd.server_close()
     assert capsys.readouterr().out.split() == ["a-model", "b-model"]
+
+
+def _models_server(ids):
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"data": [{"id": i} for i in ids]}).encode())
+
+        def log_message(self, *args):
+            pass
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, f"http://127.0.0.1:{httpd.server_port}/v1"
+
+
+def test_auto_model_prefers_known_good_models_and_skips_non_chat_models():
+    from agent_eval.llm import BackendError
+
+    httpd, url = _models_server(["whisper-large", "some/other-model", "llama-3.3-70b-versatile", "openai/gpt-oss-120b"])
+    try:
+        assert OpenAICompatibleBackend(url, "k", "auto").pick_model() == "openai/gpt-oss-120b"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    httpd, url = _models_server(["whisper-large", "tts-1", "some/other-model"])
+    try:
+        assert OpenAICompatibleBackend(url, "k", "auto").pick_model() == "some/other-model"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    httpd, url = _models_server(["whisper-large"])
+    try:
+        with pytest.raises(BackendError, match="no usable chat model"):
+            OpenAICompatibleBackend(url, "k", "auto").pick_model()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()

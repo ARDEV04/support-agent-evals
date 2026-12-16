@@ -112,6 +112,26 @@ class OpenAICompatibleBackend:
         except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
             raise BackendError(str(exc)) from exc
 
+    PREFERRED = (
+        "openai/gpt-oss-120b",
+        "llama-3.3-70b-versatile",
+        "openai/gpt-oss-20b",
+        "llama-3.1-8b-instant",
+        "gpt-4o-mini",
+    )
+    NOT_CHAT = ("whisper", "tts", "guard", "embed", "orpheus", "moderation", "transcribe")
+
+    def pick_model(self) -> str:
+        """For LLM_MODEL=auto: the first preferred model the key can use, else the first chat-looking model."""
+        available = self.list_models()
+        for name in self.PREFERRED:
+            if name in available:
+                return name
+        chat = [m for m in available if not any(bad in m.lower() for bad in self.NOT_CHAT)]
+        if not chat:
+            raise BackendError(f"no usable chat model found; the provider listed: {', '.join(available) or 'nothing'}")
+        return chat[0]
+
     def chat(self, messages: list[dict[str, str]]) -> str:
         body = json.dumps({"model": self.model, "messages": messages, "temperature": 0}).encode()
         req = urllib.request.Request(

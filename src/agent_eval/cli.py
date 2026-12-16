@@ -18,6 +18,13 @@ def _agent(name: str):
 
         backend = OpenAICompatibleBackend()
         backend.require_config()
+        if backend.model.lower() == "auto":
+            from .llm import BackendError
+
+            try:
+                backend.model = backend.pick_model()
+            except BackendError as exc:
+                raise SystemExit(f"Could not choose a model automatically: {exc}") from exc
         print(f"model: {backend.model} at {backend.base_url}", file=sys.stderr)
         return LLMAgent(backend)
     return make_agent(name)

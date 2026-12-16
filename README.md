@@ -162,7 +162,7 @@ the project folder (copy `.env.example`; `.env` is git-ignored) or export them a
 ```
 LLM_BASE_URL=https://api.groq.com/openai/v1     # default https://api.openai.com/v1
 LLM_API_KEY=...
-LLM_MODEL=llama-3.3-70b-versatile               # any model your provider serves
+LLM_MODEL=auto                                  # picks a good model your key can use, or name one
 ```
 
 ```bash
@@ -238,12 +238,12 @@ src/agent_eval/
   cli.py         run / failures / compare / report / gate
 data/            articles, orders, labelled cases
 reports/         RESULTS.md, pass_rate.png, runs/*.json (every case, every version)
-tests/           52 tests
+tests/           53 tests
 ```
 
 ## Tests
 
-`pytest` runs 52 tests, in four groups:
+`pytest` runs 53 tests, in four groups:
 
 * **Data integrity** (`test_data.py`): labels are consistent with the articles; no duplicated or leaked queries.
 * **The scorer** (`test_metrics.py`): a perfect "oracle" agent scores 100%; "always abstain" passes only the
