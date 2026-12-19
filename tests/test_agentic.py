@@ -70,6 +70,48 @@ def test_one_repair_attempt_for_malformed_json():
 
 def test_full_run_through_the_harness():
     cases = load_cases("dev")[:2]
-    replies = [final("answer", " ".join(c["expected"]["facts"]), [c["expected"]["doc"]]) for c in cases]
+    replies = []
+    for c in cases:
+        replies += [
+            tool("search_kb", query=c["query"]),
+            final("answer", " ".join(c["expected"]["facts"]), [c["expected"]["doc"]]),
+        ]
     rep = run(AgenticAgent(Scripted(replies)), cases=cases)
     assert rep["summary"]["passed"] == 2
+
+
+def test_answer_without_searching_is_pushed_back_once():
+    backend = Scripted(
+        [
+            final("answer", "free over $50 (invented)"),
+            tool("search_kb", query="free shipping"),
+            final("answer", "see article", ["shipping-costs"]),
+        ]
+    )
+    resp = AgenticAgent(backend).respond("Is shipping free?")
+    assert resp.retrieved and resp.sources == ["shipping-costs"] and resp.text == "see article"
+    assert any("not searched" in m["content"] for m in backend.seen[-1])
+
+
+def test_pushback_happens_only_once():
+    resp = AgenticAgent(Scripted([final("answer", "a"), final("answer", "b")])).respond("hi")
+    assert resp.text == "b"  # second attempt is accepted rather than looping forever
+
+
+def test_near_miss_formats_are_accepted():
+    backend = Scripted(
+        [
+            json.dumps({"name": "get_order_status", "arguments": {"order_id": "LC-10001"}}),
+            json.dumps({"type": "clarify", "answer": "Which order?"}),
+        ]
+    )
+    resp = AgenticAgent(backend).respond("Where is LC-10001?")
+    assert resp.action == "clarify" and resp.tool_calls == [
+        {"name": "get_order_status", "args": {"order_id": "LC-10001"}}
+    ]
+
+
+def test_last_step_is_told_to_finish():
+    backend = Scripted([tool("search_kb", query="a"), tool("search_kb", query="b"), final("answer", "done", ["x"])])
+    AgenticAgent(backend, max_steps=3).respond("q")
+    assert any("last step" in m["content"] for m in backend.seen[-1])

@@ -9,9 +9,27 @@ from typing import Any
 
 from .types import ACTIONS, Response
 
+_TYPOGRAPHY = str.maketrans(
+    {
+        "\u2010": "-",
+        "\u2011": "-",
+        "\u2012": "-",
+        "\u2013": "-",
+        "\u2014": "-",
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u00a0": " ",
+        "\u202f": " ",
+    }
+)
+
 
 def norm(text: str) -> str:
-    return re.sub(r"\s+", " ", text.lower()).strip()
+    """Lowercase and collapse whitespace, mapping typographic dashes, quotes and no-break spaces to plain ASCII, so a
+    model that writes a non-breaking hyphen in "5-7 business days" is not failed for its choice of hyphen."""
+    return re.sub(r"\s+", " ", text.translate(_TYPOGRAPHY).lower()).strip()
 
 
 def fact_coverage(text: str, facts: list[str]) -> float:

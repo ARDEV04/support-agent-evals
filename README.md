@@ -186,13 +186,31 @@ retrieve-then-answer flow. The model decides each step: `search_kb`, `get_order_
 `create_ticket`, or a final decision. Repeated identical calls are served from a cache, malformed JSON gets one repair
 attempt, and the loop stops after 6 steps. Only order and ticket calls count as `tool_calls` for scoring.
 
-First live result, one run, dev split only (60 cases, `openai/gpt-oss-120b` on Groq's free tier):
-**26/60 = 43% (95% CI 32% to 56%)**. By category: out_of_scope 80%, escalate 75%, clarify 50%, faq 40%,
-order_status 38%, refund_check 33%, multi_step 0%. Retrieval hit@1 was 50%, below the keyword BM25 retriever's 93% on
-dev, and 6 of 60 responses errored when the model tried to call a tool that does not exist. **This is a baseline, not a
-tuned result.** I did not look at the failing cases, did not tune the prompt, and have not scored held-out. The run
-could not be repeated the same day because the free tier allows 100 requests per model per day. Model output is
-nondeterministic, so a rerun will differ.
+Live results so far, **dev split only, one run each, never held-out**. The free tier allows 100 requests per model per
+day and this agent needs about 150 for the 60 dev cases, so no single model has been scored on all of them. Each row is
+a different model on a different slice; **do not add them up or compare the rows**:
+
+| Model | Dev cases run | Passed | Notes |
+|---|---|---|---|
+| `openai/gpt-oss-20b` | d001 to d031 (all FAQ) | 19/31 = 61% | 4 failures asked for an order number on a policy question, 5 paraphrased where the label wants an exact phrase |
+| `qwen/qwen3.8-27b` | d032 to d060 (orders, refunds, multi-step, escalate, clarify, out of scope) | 25/29 = 86% | order_status 7/7, out_of_scope 5/5, clarify 4/4, refund_check 4/6, escalate 3/4, multi_step 2/3 |
+
+Of the 4 Qwen failures, 3 called the right tools and wrote "no longer eligible" or "30-day" where the label expects
+"not eligible" or "30 day". The fourth (d048) set ticket priority `high` where the label says `normal`. The scorer is
+deliberately exact, so these count as failures.
+
+What running it taught me, all fixed and covered by tests:
+
+* A model asked to answer a policy question will often answer from memory and invent facts ("free shipping over $50")
+  instead of searching. The agent now sends an answer or abstention that has no search behind it back once.
+* Typographic punctuation (a non-breaking hyphen in "5-7 business days") failed exact fact checks; the scorer now
+  normalises dashes, quotes and no-break spaces. It changed one dev case and no reference-agent result.
+* Groq rejects some replies with HTTP 400 when a model uses its native tool-call format, but includes what the model
+  wrote; the backend now uses that text. Models also sometimes loop on tool calls, so the last step is told to finish.
+
+**This is a baseline, not a tuned result.** Each model ran once, the prompt was changed between the earlier runs and
+these, the FAQ slice ran before the last two robustness fixes (they only affect error and loop cases), and model output is
+nondeterministic. A fair comparison needs the same model on all 60 cases, then held-out scored once.
 
 To score a different kind of agent, implement `respond(query) -> Response` (see `agent_eval/types.py`).
 
@@ -255,12 +273,12 @@ src/agent_eval/
   cli.py         run / failures / compare / report / gate
 data/            articles, orders, labelled cases
 reports/         RESULTS.md, pass_rate.png, runs/*.json (every case, every version)
-tests/           62 tests
+tests/           68 tests
 ```
 
 ## Tests
 
-`pytest` runs 62 tests, in five groups:
+`pytest` runs 68 tests, in five groups:
 
 * **Data integrity** (`test_data.py`): labels are consistent with the articles; no duplicated or leaked queries.
 * **The scorer** (`test_metrics.py`): a perfect "oracle" agent scores 100%; "always abstain" passes only the
@@ -286,7 +304,7 @@ or 60% on held-out. Those floors are regression guards, not quality claims.
 * **Extractive agents.** The reference agents copy sentences from the articles, so they cannot be unfaithful in
   the way a generative model can. Faithfulness and tone checks matter for a model-backed agent and are not covered.
 * **Single-turn.** Every case is one customer message. Multi-turn behaviour (follow-ups, corrections) is not measured.
-* **One live-model result.** A single untuned dev run of the agentic agent (above); no held-out result and no repeat runs.
+* **Partial live-model results.** One dev run per model on part of the dev set (above); no held-out result and no repeat runs.
 
 ## FAQ
 

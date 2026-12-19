@@ -142,3 +142,13 @@ def test_each_scoring_component_is_enforced(drop):
     }[drop]
     rep = run(Sabotaged(drop), "all")
     assert rep["summary"]["passed"] == len(cases) - affected, drop
+
+
+def test_typographic_dashes_quotes_and_spaces_do_not_fail_a_fact():
+    from agent_eval.metrics import fact_coverage
+
+    assert fact_coverage("Refunds take 5\u20117 business days", ["5-7 business days"]) == 1.0
+    assert fact_coverage("a 1\u2011year warranty", ["1-year"]) == 1.0
+    assert fact_coverage("we don\u2019t refund", ["don't"]) == 1.0
+    assert fact_coverage("Premium\u00a0members only", ["premium members only"]) == 1.0
+    assert fact_coverage("7 business days", ["5-7 business days"]) == 0.0  # still an exact check

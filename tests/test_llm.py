@@ -316,3 +316,28 @@ def test_daily_quota_fails_fast_instead_of_sleeping(serve, monkeypatch):
     server.replies = ['{"error": {"message": "Rate limit reached ... Please try again in 14m24s."}}']
     resp = agent_for(server).respond("hello")
     assert resp.action == "invalid" and "quota exhausted" in resp.error and waits == []
+
+
+def test_tool_use_failed_400_is_recovered_as_the_models_reply(serve):
+    server = serve([])
+    server.status = 400
+    server.replies = ['{"unused": 1}']
+    body = {"error": {"code": "tool_use_failed", "failed_generation": '{"action": "answer", "answer": "hi"}'}}
+    original = server.httpd.RequestHandlerClass.do_POST
+
+    def do_POST(self):
+        import json as _json
+
+        self.rfile.read(int(self.headers["content-length"]))
+        payload = _json.dumps(body).encode()
+        self.send_response(400)
+        self.send_header("content-type", "application/json")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    server.httpd.RequestHandlerClass.do_POST = do_POST
+    try:
+        resp = agent_for(server).respond("hello")
+    finally:
+        server.httpd.RequestHandlerClass.do_POST = original
+    assert resp.action == "answer" and resp.text == "hi"

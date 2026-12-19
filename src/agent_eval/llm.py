@@ -157,7 +157,11 @@ class OpenAICompatibleBackend:
                 with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                     return json.loads(resp.read())["choices"][0]["message"]["content"]
             except urllib.error.HTTPError as exc:
-                detail = exc.read().decode("utf-8", "replace")[:300]
+                body = exc.read().decode("utf-8", "replace")
+                detail = body[:300]
+                recovered = self._failed_generation(body) if exc.code == 400 else None
+                if recovered is not None:
+                    return recovered
                 if exc.code == 429 and attempt < self.max_retries:  # rate limited: wait as long as the server asks
                     delay = self._retry_delay(exc, detail)
                     if (
@@ -170,6 +174,18 @@ class OpenAICompatibleBackend:
             except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
                 raise BackendError(str(exc)) from exc
         raise BackendError("rate limited; retries exhausted")  # pragma: no cover
+
+    @staticmethod
+    def _failed_generation(body: str) -> str | None:
+        """Some providers reject a reply with HTTP 400 (`tool_use_failed`, "parsing failed") because the model used their
+        native tool-call format, but include what the model wrote. That text is the model's answer to us, so use it."""
+        try:
+            error = json.loads(body)["error"]
+            if isinstance(error.get("failed_generation"), str) and error["failed_generation"].strip():
+                return error["failed_generation"]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            pass
+        return None
 
     @staticmethod
     def _retry_delay(exc: urllib.error.HTTPError, detail: str) -> float:

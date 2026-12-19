@@ -38,15 +38,19 @@ or your final decision:
   {"type": "final", "action": "answer" | "tool_calls" | "clarify" | "abstain" | "escalate",
    "answer": "text for the customer", "sources": ["article ids you used"]}
 Rules:
-- For policy or how-to questions, call search_kb first and answer ONLY from the articles; cite their ids in "sources".
+- For ANY question about the store's policies, products or how things work, call search_kb first (even if you think you
+  know the answer) and answer ONLY from the article text, using its own wording; cite the article ids in "sources".
+  General policy questions are answered from the articles even when they say "my order" or "my item"; ask for an order
+  number only when the customer wants something done or looked up on their specific order.
 - For questions about a specific order (ids look like LC-12345) call get_order_status and/or check_refund_eligibility,
   then finish with action "tool_calls" and an answer based on the tool results. Never guess an order id or status.
 - If the customer refers to their order without giving an id, finish with action "clarify" and ask for it. Call no tools.
-- If the question is outside orders, shipping, returns, payments, accounts and the store's policies, finish with "abstain"
-  and politely decline. Do not search for it.
+- If the question is clearly unrelated to the store (weather, poems, general knowledge, product recommendations), finish
+  with "abstain" and politely decline.
 - If the customer is upset or asks for a human, call create_ticket (priority "high" if angry or threatening legal action,
   otherwise "normal") and finish with action "escalate".
-- If the knowledge base does not contain the answer, say so (action "abstain") rather than inventing one.
+- Abstain on a store-related question only AFTER search_kb returned nothing relevant (try a differently worded query
+  first). Never state facts that are not in the articles.
 Tools: """ + json.dumps([SEARCH_SPEC, *TOOL_SPECS])
 
 REPORTED_TOOLS = {spec["name"] for spec in TOOL_SPECS}
@@ -76,8 +80,9 @@ class AgenticAgent:
         calls: list[dict[str, Any]] = []
         cache: dict[str, dict[str, Any]] = {}
         repaired = False
+        nudged = False
         try:
-            for _ in range(self.max_steps):
+            for step_no in range(self.max_steps):
                 raw = self.backend.chat(messages)
                 try:
                     step = parse_json(raw)
@@ -93,14 +98,32 @@ class AgenticAgent:
                         },
                     ]
                     continue
+                if step.get("type") in ACTIONS and "action" not in step:  # {"type": "clarify", ...} as a final answer
+                    step = {**step, "action": step["type"], "type": "final"}
                 if step.get("type") == "final" or "action" in step and "name" not in step:
+                    if step.get("action") in ("answer", "abstain") and not retrieved and not nudged:
+                        nudged = True  # models love to answer policy questions from memory; make them read the articles
+                        messages += [
+                            {"role": "assistant", "content": json.dumps(step)},
+                            {
+                                "role": "user",
+                                "content": "You have not searched the knowledge base. If this is a store-related question, call "
+                                "search_kb first, then answer using only the article text and cite its id in "
+                                "sources. If it is truly unrelated to the store, repeat your final decision.",
+                            },
+                        ]
+                        continue
                     return self._finish(step, calls, retrieved)
-                name, args = step.get("name"), step.get("args") or {}
+                name, args = step.get("name"), step.get("args") or step.get("arguments") or {}
                 if not isinstance(name, str) or not isinstance(args, dict):
                     raise ValueError(f"malformed tool request: {step!r}")
                 key = json.dumps([name, args], sort_keys=True)
                 if key in cache:
-                    result = {**cache[key], "note": "you already made this call; use the result above"}
+                    result = {
+                        **cache[key],
+                        "note": "You already made this exact call. Do not repeat it: reply now with your final JSON "
+                        '{"type": "final", ...} using the result.',
+                    }
                 else:
                     if name == "search_kb":
                         result = self._search(args.get("query", ""), retrieved)
@@ -109,10 +132,13 @@ class AgenticAgent:
                         if name in REPORTED_TOOLS:
                             calls.append({"name": name, "args": args})
                     cache[key] = result
-                messages += [
-                    {"role": "assistant", "content": json.dumps(step)},
-                    {"role": "user", "content": "Tool result: " + json.dumps(result)},
-                ]
+                follow_up = "Tool result: " + json.dumps(result)
+                if step_no == self.max_steps - 2:
+                    follow_up += (
+                        '\nThis is your last step. Reply now with your final decision as {"type": "final", "action": ..., '
+                        '"answer": ..., "sources": [...]}; no more tool calls.'
+                    )
+                messages += [{"role": "assistant", "content": json.dumps(step)}, {"role": "user", "content": follow_up}]
             raise ValueError(f"no final answer after {self.max_steps} steps")
         except (BackendError, ValueError, json.JSONDecodeError) as exc:
             return Response("invalid", "", tool_calls=calls, retrieved=retrieved, error=str(exc))
