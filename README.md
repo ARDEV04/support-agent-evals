@@ -193,11 +193,12 @@ a different model on a different slice; **do not add them up or compare the rows
 | Model | Dev cases run | Passed | Notes |
 |---|---|---|---|
 | `openai/gpt-oss-20b` | d001 to d031 (all FAQ) | 19/31 = 61% | 4 failures asked for an order number on a policy question, 5 paraphrased where the label wants an exact phrase |
-| `qwen/qwen3.8-27b` | d032 to d060 (orders, refunds, multi-step, escalate, clarify, out of scope) | 25/29 = 86% | order_status 7/7, out_of_scope 5/5, clarify 4/4, refund_check 4/6, escalate 3/4, multi_step 2/3 |
+| `qwen/qwen3.8-27b` | d001 to d023 and d032 to d060 (52 of 60; d024 to d031 not run, quota) | 46/52 = 88% | FAQ 21/23; order_status 7/7, out_of_scope 5/5, clarify 4/4, refund_check 4/6, escalate 3/4, multi_step 2/3 |
 
-Of the 4 Qwen failures, 3 called the right tools and wrote "no longer eligible" or "30-day" where the label expects
+Of Qwen's 4 failures outside FAQ, 3 called the right tools and wrote "no longer eligible" or "30-day" where the label expects
 "not eligible" or "30 day". The fourth (d048) set ticket priority `high` where the label says `normal`. The scorer is
-deliberately exact, so these count as failures.
+deliberately exact, so these count as failures. Its 2 FAQ failures were d001 (asked for an order number on a
+shipping-times question) and d018 (paraphrased the expected "free prepaid label").
 
 What running it taught me, all fixed and covered by tests:
 
